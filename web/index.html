@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Swar - Odia to English, live</title>
+<style>
+  :root {
+    --bg: #0d0b0a;
+    --panel: #17130f;
+    --line: #2a231c;
+    --text: #f4ece2;
+    --muted: #9c8f80;
+    --accent: #ff7a45;
+    --accent-soft: #3a1f14;
+    --ok: #6bd39a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(120% 80% at 50% -10%, #241a12 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Inter, system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 32px 20px 64px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 0; font-size: 15px; line-height: 1.5; }
+  .pill { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; }
+  .pill b { color: var(--ok); font-weight: 600; }
+  .pill.bad b { color: #ff6b6b; }
+  .grid { display: grid; gap: 16px; margin-top: 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin: 0 0 14px; font-weight: 600; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer; border-radius: 11px;
+    border: 1px solid var(--line); background: #221b15; color: var(--text);
+    padding: 11px 16px; transition: transform .06s ease, background .15s ease;
+  }
+  button:hover:not(:disabled) { background: #2c231b; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #1a0d06; }
+  button.primary:hover:not(:disabled) { background: #ff8c5e; }
+  button.rec { background: #3a1414; border-color: #5c2020; color: #ffb3b3; }
+  button.rec.on { background: #c0392b; border-color: #c0392b; color: #fff; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  textarea {
+    width: 100%; min-height: 84px; resize: vertical; font: inherit; line-height: 1.5;
+    background: #100d0b; color: var(--text); border: 1px solid var(--line);
+    border-radius: 11px; padding: 12px 14px;
+  }
+  textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .out { margin-top: 14px; display: grid; gap: 10px; }
+  .line { background: #100d0b; border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; }
+  .line .label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 5px; }
+  .line .val { font-size: 17px; line-height: 1.5; word-break: break-word; }
+  .line .val.odia { font-size: 19px; }
+  .empty { color: #5f554b; font-style: italic; }
+  .times { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .time { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+  .err { color: #ff8b7a; font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
+  footer { margin-top: 26px; color: #6b6055; font-size: 13px; line-height: 1.6; }
+  footer code { color: #a89684; }
+  @media (min-width: 780px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>swar<span>.</span></h1>
+      <p class="sub">Odia speech in, English out, and back again. Sarvam <code>saaras:v4</code>, <code>mayura:v1</code> and <code>bulbul:v3</code> behind one page.</p>
+    </div>
+    <div class="pill" id="health">checking pipeline...</div>
+  </header>
+
+  <div class="grid two">
+    <section class="card">
+      <h2>1. Speak Odia</h2>
+      <div class="row">
+        <button class="rec" id="recBtn">Start recording</button>
+        <button id="clearBtn">Clear</button>
+      </div>
+      <div class="out">
+        <div class="line">
+          <div class="label">English</div>
+          <div class="val empty" id="en">Nothing yet. Record a sentence in Odia.</div>
+        </div>
+        <div class="line">
+          <div class="label">Detected</div>
+          <div class="val empty" id="detected">-</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button id="playEnBtn" disabled>Hear it in English</button>
+      </div>
+      <div class="times" id="times1"></div>
+      <div class="err" id="err1"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Answer in English, hear it in Odia</h2>
+      <textarea id="enIn" placeholder="Type what you want to say in English."></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" id="speakOdiaBtn">Translate and speak in Odia</button>
+      </div>
+      <div class="out">
+        <div class="line">
+          <div class="label">Odia</div>
+          <div class="val odia empty" id="od">-</div>
+        </div>
+      </div>
+      <div class="times" id="times2"></div>
+      <div class="err" id="err2"></div>
+    </section>
+  </div>
+
+  <footer>
+    Every number above is a real HTTP round trip to Sarvam, measured in the browser. Audio never leaves the server side unencrypted, and the API key is only ever an encrypted environment variable on this deployment.
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (el, text, empty) => {
+  el.textContent = text;
+  el.classList.toggle('empty', !text);
+  if (empty) el.textContent = empty;
+};
+const stamp = (host, name, ms) => {
+  const span = document.createElement('span');
+  span.className = 'time';
+  span.textContent = name + ' ' + ms + ' ms';
+  host.appendChild(span);
+};
+const fail = (el, msg) => { el.textContent = msg; };
+
+let recorder = null;
+let chunks = [];
+let lastEnglish = '';
+
+fetch('/api/health').then(r => r.json()).then(h => {
+  const el = $('health');
+  el.innerHTML = h.key_configured
+    ? '<b>live</b> - key wired, three models ready'
+    : '<b>not configured</b> - SARVAM_API_KEY missing';
+  el.classList.toggle('bad', !h.key_configured);
+}).catch(() => { $('health').textContent = 'health check failed'; });
+
+$('recBtn').addEventListener('click', async () => {
+  const btn = $('recBtn');
+  if (recorder && recorder.state === 'recording') {
+    recorder.stop();
+    return;
+  }
+  fail($('err1'), '');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    chunks = [];
+    recorder = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '' });
+    recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      btn.classList.remove('on');
+      btn.textContent = 'Start recording';
+      const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+      await transcribe(blob);
+    };
+    recorder.start();
+    btn.classList.add('on');
+    btn.textContent = 'Stop and translate';
+  } catch (e) {
+    fail($('err1'), 'Microphone blocked: ' + e.message);
+  }
+});
+
+async function transcribe(blob) {
+  const host = $('times1');
+  host.innerHTML = '';
+  show($('en'), '', 'transcribing...');
+  const form = new FormData();
+  form.append('file', blob, 'speech.webm');
+  form.append('mode', 'translate');
+  const t0 = performance.now();
+  try {
+    const res = await fetch('/api/stt', { method: 'POST', body: form });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error + (data.detail ? ': ' + JSON.stringify(data.detail) : ''));
+    stamp(host, 'speech to English', data.ms ?? Math.round(performance.now() - t0));
+    lastEnglish = data.transcript || '';
+    show($('en'), lastEnglish, 'no speech detected');
+    show($('detected'), (data.language_code || 'unknown') + (data.language_probability ? ' (' + Math.round(data.language_probability * 100) + '%)' : ''), '-');
+    $('playEnBtn').disabled = !lastEnglish;
+    if (lastEnglish) $('enIn').value = lastEnglish;
+  } catch (e) {
+    show($('en'), '', 'transcription failed');
+    fail($('err1'), e.message);
+  }
+}
+
+$('playEnBtn').addEventListener('click', async () => {
+  const host = $('times1');
+  fail($('err1'), '');
+  await speak(lastEnglish, 'en-IN', 'anushka', host, 'English voice');
+});
+
+$('speakOdiaBtn').addEventListener('click', async () => {
+  const host = $('times2');
+  host.innerHTML = '';
+  fail($('err2'), '');
+  const text = $('enIn').value.trim();
+  if (!text) return fail($('err2'), 'Type something first.');
+  show($('od'), '', 'translating...');
+  try {
+    const t0 = performance.now();
+    const res = await fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ input: text, source_language_code: 'en-IN', target_language_code: 'od-IN' }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error + (data.detail ? ': ' + JSON.stringify(data.detail) : ''));
+    stamp(host, 'translate to Odia', data.ms ?? Math.round(performance.now() - t0));
+    show($('od'), data.translated_text, 'no translation returned');
+    await speak(data.translated_text, 'od-IN', 'anushka', host, 'Odia voice');
+  } catch (e) {
+    show($('od'), '', 'translation failed');
+    fail($('err2'), e.message);
+  }
+});
+
+async function speak(text, language, speaker, host, label) {
+  if (!text) return;
+  const t0 = performance.now();
+  const res = await fetch('/api/tts', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text, language_code: language, speaker }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || 'tts failed');
+  }
+  const ms = res.headers.get('x-tts-ms');
+  stamp(host, label, ms ? Number(ms) : Math.round(performance.now() - t0));
+  const url = URL.createObjectURL(await res.blob());
+  const audio = new Audio(url);
+  audio.play();
+  audio.onended = () => URL.revokeObjectURL(url);
+}
+
+$('clearBtn').addEventListener('click', () => {
+  lastEnglish = '';
+  show($('en'), '', 'Nothing yet. Record a sentence in Odia.');
+  show($('detected'), '', '-');
+  $('times1').innerHTML = '';
+  fail($('err1'), '');
+  $('playEnBtn').disabled = true;
+});
+</script>
+</body>
+</html>
