@@ -23,7 +23,7 @@ export async function onRequestPost({ request, env }) {
     body: JSON.stringify({
       text: text.slice(0, 2400),
       language_code: payload.language_code || 'od-IN',
-      speaker: payload.speaker || 'anushka',
+      speaker: payload.speaker || 'ritu',
       model: payload.model || 'bulbul:v3',
       speech_sample_rate: 22050,
     }),

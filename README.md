@@ -38,6 +38,10 @@ python3 scripts/prove_pipeline.py
 
 It speaks an Odia sentence with `bulbul:v3`, feeds that audio back through `saaras:v4` in translate mode to get English, then translates the English back to Odia with `mayura:v1`. Every step is a live HTTP call, and the timings are printed and saved to `docs/evidence/`.
 
+## Live
+
+https://swar-3qz.pages.dev
+
 ## Deploying
 
 Cloudflare Pages, no build step: output directory `web`, Functions in `functions/`. Set `SARVAM_API_KEY` as an encrypted environment variable on the project.

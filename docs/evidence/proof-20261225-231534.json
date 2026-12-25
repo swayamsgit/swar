@@ -1,0 +1,25 @@
+{
+  "ran_at": "2026-12-25T23:15:29+0530",
+  "steps": {
+    "tts_odia": {
+      "ms": 2531,
+      "request_id": "20261225_ba0a7685-937f-4e73-be7f-91afe7c9f7df",
+      "chars": 47,
+      "audio_bytes": 188204,
+      "text": "ନମସ୍କାର, ମୁଁ ଆଜି ଡାକ୍ତରଙ୍କୁ ଦେଖା କରିବାକୁ ଆସିଛି।"
+    },
+    "stt_odia_to_english": {
+      "ms": 1493,
+      "request_id": "20261225_f325ab16-9097-4d05-bd99-c743498b52a4",
+      "language_code": "od-IN",
+      "language_probability": null,
+      "transcript": "Hello, I have come to see the doctor today."
+    },
+    "translate_english_to_odia": {
+      "ms": 1352,
+      "request_id": "20261225_961d00b7-e4f4-4a3c-b878-6c0b726d07b9",
+      "translated_text": "ନମସ୍କାର, ଆଜି ମୁଁ ଡାକ୍ତରଙ୍କୁ ଦେଖା କରିବାକୁ ଆସିଛି।"
+    }
+  },
+  "round_trip_ms": 5376
+}

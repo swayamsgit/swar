@@ -205,7 +205,7 @@ async function transcribe(blob) {
 $('playEnBtn').addEventListener('click', async () => {
   const host = $('times1');
   fail($('err1'), '');
-  await speak(lastEnglish, 'en-IN', 'anushka', host, 'English voice');
+  await speak(lastEnglish, 'en-IN', 'ritu', host, 'English voice');
 });
 
 $('speakOdiaBtn').addEventListener('click', async () => {
@@ -226,7 +226,7 @@ $('speakOdiaBtn').addEventListener('click', async () => {
     if (!res.ok) throw new Error(data.error + (data.detail ? ': ' + JSON.stringify(data.detail) : ''));
     stamp(host, 'translate to Odia', data.ms ?? Math.round(performance.now() - t0));
     show($('od'), data.translated_text, 'no translation returned');
-    await speak(data.translated_text, 'od-IN', 'anushka', host, 'Odia voice');
+    await speak(data.translated_text, 'od-IN', 'ritu', host, 'Odia voice');
   } catch (e) {
     show($('od'), '', 'translation failed');
     fail($('err2'), e.message);

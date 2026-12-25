@@ -83,7 +83,7 @@ def main():
         {
             "text": odia_sentence,
             "language_code": ODIA_CODE,
-            "speaker": "anushka",
+            "speaker": "ritu",
             "model": "bulbul:v3",
             "speech_sample_rate": 22050,
         },
